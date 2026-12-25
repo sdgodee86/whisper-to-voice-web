@@ -14,7 +14,10 @@
     <label for="enc">編碼器</label><select id="enc"><option value="0">較準：20 層（第一次下載約 176 MB）</option><option value="1">較快：ctx1（第一次下載約 131 MB）</option></select>
     <label for="voice">轉成誰的聲音</label><select id="voice"></select>
     <div class="row"><button type="button" id="mine">錄我的聲音</button><button type="button" id="npy">加入音色檔</button><button type="button" id="forget" hidden>刪除我的聲音</button><input type="file" id="npyf" accept=".npy" hidden></div>
-    <label for="mic">麥克風</label><select id="mic"><option value="">系統預設</option></select>
+    <label for="mic">麥克風</label><select id="mic"><option value="">自動（手機或電腦自己的麥克風）</option></select>
+    <div id="outbox" hidden><label for="out">播放裝置</label><select id="out"><option value="">自動（目前連著的耳機）</option></select></div>
+    <div class="row"><button type="button" id="try">測試麥克風和耳機</button></div>
+    <p class="info">用手機時，先在系統設定連上藍牙耳機。會用手機的麥克風收音，從耳機播放。</p>
     <label class="check"><input type="checkbox" id="dn"><span>降噪（只有風扇聲很大時才開，安靜時開反而會多錯字）</span></label>
   </section>
 
