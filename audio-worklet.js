@@ -1,0 +1,6 @@
+/* 收音：每 20 ms 送出一塊；播放：佇列，沒有資料就播靜音 */
+class Rec extends AudioWorkletProcessor { constructor() { super(); this.n = Math.round(sampleRate / 50); this.b = new Float32Array(this.n); this.k = 0; }
+  process(i) { const x = i[0][0]; if (x) for (let j = 0; j < x.length; j++) { this.b[this.k++] = x[j]; if (this.k === this.n) { this.port.postMessage(this.b, [this.b.buffer]); this.b = new Float32Array(this.n); this.k = 0; } } return true; } }
+class Play extends AudioWorkletProcessor { constructor() { super(); this.q = []; this.p = 0; this.len = 0; this.late = 0; this.run = false; this.c = 0; this.port.onmessage = e => { const m = e.data; if (m.reset !== undefined) { this.q = [new Float32Array(m.reset)]; this.p = 0; this.len = m.reset; this.late = 0; this.run = m.reset > 0; } else { this.q.push(m); this.len += m.length; } }; }
+  process(_, o) { const y = o[0][0]; let k = 0; while (k < y.length && this.q.length) { const a = this.q[0], n = Math.min(y.length - k, a.length - this.p); y.set(a.subarray(this.p, this.p + n), k); k += n; this.p += n; this.len -= n; if (this.p === a.length) { this.q.shift(); this.p = 0; } } if (this.run) this.late += y.length - k; for (let c = 1; c < o[0].length; c++) o[0][c].set(y); if (++this.c % 8 === 0) this.port.postMessage({ len: this.len, late: this.late }); return true; } }
+registerProcessor('rec', Rec); registerProcessor('play', Play);
