@@ -1,47 +1,87 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>耳語轉聲音</title><meta name="description" content="在瀏覽器裡把中文耳語即時轉成正常說話的聲音，聲音不會上傳。"><meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6B57'/><path d='M7 16h2M12 12v8M17 7v18M22 11v10M27 15v2' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>耳語轉聲音</title><meta name="description" content="在瀏覽器裡把中文耳語即時轉成正常說話的聲音，聲音不會上傳。"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23FFB347'/><path d='M7 14.5v3M11.5 11v10M16 7v18M20.5 12v8M25 14.5v3' stroke='%231B1200' stroke-width='2.6' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
+<svg hidden aria-hidden="true"><defs>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10.5v3M7.5 6.5v11M12 3v18M16.5 7.5v9M21 10.5v3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><path d="M4 8h10a2.5 2.5 0 1 0-2.5-2.5M4 12h14a2.5 2.5 0 1 1-2.5 2.5M4 16h7a2 2 0 1 1-2 2"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
 <main>
-  <header><h1>耳語轉聲音</h1><p>用中文耳語說話，就會從耳機或手機喇叭播出轉換後的聲音。全部在你的裝置上計算，聲音不會上傳。</p></header>
-
-  <section aria-labelledby="h-set"><h2 id="h-set">設定</h2>
-    <label for="enc">編碼器</label><select id="enc"><option value="0">較準：20 層（第一次下載約 176 MB）</option><option value="1">較快：ctx1（第一次下載約 131 MB）</option></select>
-    <label for="voice">轉成誰的聲音</label><select id="voice"></select>
-    <div class="row"><button type="button" id="mine">錄我的聲音</button><button type="button" id="npy">加入音色檔</button><button type="button" id="forget" hidden>刪除我的聲音</button><input type="file" id="npyf" accept=".npy" hidden></div>
-    <label for="how">播放方式</label><select id="how"><option value="0">耳機：邊說邊播</option><option value="2">手機喇叭：說完再播（較準）</option><option value="1">手機喇叭：邊說邊播（試驗中，錯字較多）</option></select>
-    <label for="mic">麥克風</label><select id="mic"><option value="">自動（手機或電腦自己的麥克風）</option></select>
-    <div id="outbox" hidden><label for="out">播放裝置</label><select id="out"><option value="">自動（目前連著的耳機）</option></select></div>
-    <div class="row"><button type="button" id="try">測試麥克風和耳機</button></div>
-    <p class="info">用耳機時，先在系統設定連上藍牙耳機。用手機喇叭時，請先關掉藍牙耳機。都是用手機的麥克風收音。</p>
-    <label class="check"><input type="checkbox" id="dn"><span>降噪（只有風扇聲很大時才開，安靜時開反而會多錯字）</span></label>
+  <section id="s-home">
+    <div class="top"><button type="button" id="gear" class="icon gear" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+      <div class="face"><svg aria-hidden="true"><use href="#i-wave"/></svg></div>
+      <h1>耳語轉聲音</h1><p class="soft">用耳語說中文，轉成正常的聲音播出來。</p>
+      <div class="pickbox"><span class="soft small">用誰的聲音</span><div id="quick"></div></div>
+      <button type="button" id="device" class="device"><span id="devtext"></span> <b>更換</b></button></div>
+    <div class="bottom"><button type="button" id="go" class="round green" aria-label="開始轉換"><svg aria-hidden="true"><use href="#i-mic"/></svg></button><span id="golabel" aria-hidden="true">開始</span>
+      <p class="soft tiny">聲音只在你的裝置上計算，不會上傳。<br>請只用自己或已取得同意的聲音；僅供非商業使用。</p></div>
   </section>
 
-  <section aria-labelledby="h-live"><h2 id="h-live">即時轉換</h2>
-    <p id="state" class="state" role="status">按「開始」，會先校正音量</p>
-    <div class="meter" aria-hidden="true"><i id="level"></i></div>
-    <button type="button" id="go" class="main">開始</button>
-    <p id="info" class="info"></p><p id="warn" class="warn" role="alert"></p>
+  <section id="s-call" hidden>
+    <div class="top"><h1 id="who"></h1><div id="clock" class="clock"></div><p id="note" role="status"></p>
+      <div class="stage"><i id="ring1"></i><i id="ring2"></i><div class="face"><svg aria-hidden="true"><use href="#i-wave"/></svg></div></div>
+      <p id="state" class="big" role="status"></p></div>
+    <div class="bottom"><div class="controls">
+        <button type="button" id="b-mute" aria-pressed="false"><i><svg aria-hidden="true"><use href="#i-micoff"/></svg></i>靜音</button>
+        <button type="button" id="b-dn" aria-pressed="false"><i><svg aria-hidden="true"><use href="#i-fan"/></svg></i>降噪</button>
+        <button type="button" id="b-out"><i><svg aria-hidden="true"><use id="outicon" href="#i-head"/></svg></i><span id="outname">耳機</span></button>
+        <button type="button" id="b-voice"><i><svg aria-hidden="true"><use href="#i-person"/></svg></i>聲音</button></div>
+      <button type="button" id="stop" class="round red" aria-label="停止"><svg aria-hidden="true"><use href="#i-stop"/></svg></button></div>
   </section>
 
-  <section aria-labelledby="h-file"><h2 id="h-file">轉換檔案</h2>
-    <p>選一個耳語錄音（60 秒以內），轉好後可以聽或下載。</p>
-    <div class="row"><button type="button" id="pick">選擇錄音</button><input type="file" id="wav" accept="audio/*" hidden></div>
-    <p id="fstate" class="info" role="status"></p><div id="result" hidden><audio id="player" controls></audio><a id="dl" download="轉換後.wav">下載轉換後的聲音</a></div>
+  <section id="s-end" hidden>
+    <div class="top"><h1 id="etitle"></h1><div id="eclock" class="clock"></div><p id="ereason" class="bad"></p><div id="etips" class="card" hidden></div><dl id="facts" class="card"></dl><p id="info" class="soft tiny"></p></div>
+    <div class="bottom two"><button type="button" id="done" class="pill">完成</button><button type="button" id="again" class="pill green">再試一次</button></div>
   </section>
 
-  <footer>
-    <p><strong>只能用在你自己的聲音，或已經取得同意的聲音。</strong>不可以用來冒充別人。</p>
-    <p>僅供非商業的研究與個人使用。模型以 <a href="https://zutm.github.io/AISHELL6-Whisper">AISHELL6-Whisper</a>（CC BY-NC-SA 4.0）訓練，並以 <a href="https://github.com/ASLP-lab/MeanVC2">MeanVC2</a>（Apache 2.0）為基礎。</p>
-  </footer>
+  <section id="s-rec" hidden>
+    <div class="top"><h1>錄我的聲音</h1><div id="rclock" class="clock" role="status"></div><div class="stage blue"><i id="ring3"></i><i id="ring4"></i><div class="face"><svg aria-hidden="true"><use href="#i-wave"/></svg></div></div>
+      <p class="big">請用平常的聲音說話，不要用耳語</p><p class="soft">內容不限，例如介紹今天做了什麼。<br>錄音算完就丟掉，聲紋只存在這個瀏覽器裡。</p></div>
+    <div class="bottom"><button type="button" id="rstop" class="round red" aria-label="取消錄音"><svg aria-hidden="true"><use href="#i-stop"/></svg></button><span aria-hidden="true">取消</span></div>
+  </section>
+
+  <section id="s-set" hidden>
+    <div class="top set"><div class="bar"><button type="button" id="back" class="icon" aria-label="返回"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h1>設定</h1></div>
+      <p id="msg" class="msg" role="status"></p>
+      <h2>我的聲音</h2>
+      <button type="button" id="mine" class="item"><b id="minename">錄我的聲音</b><span>用平常說話的聲音說 12 秒</span></button>
+      <button type="button" id="npy" class="item"><b>加入音色檔</b><span>選電腦上做好的 .npy 檔</span></button><input type="file" id="npyf" accept=".npy" hidden>
+      <button type="button" id="forget" class="item" hidden><b>刪除我的聲音</b><span>從這個瀏覽器移除你的聲紋</span></button>
+      <h2>降噪</h2>
+      <label class="item switch"><span><b>一開始就開啟降噪</b><span>風扇聲大時再開，平常建議關著</span></span><input type="checkbox" id="dn" role="switch"></label>
+      <h2>轉換檔案</h2>
+      <button type="button" id="pick" class="item"><b>選擇耳語錄音</b><span>60 秒以內，轉好後可以聽或下載</span></button><input type="file" id="wav" accept="audio/*" hidden>
+      <p id="fstate" class="msg" role="status"></p><div id="result" hidden><audio id="player" controls></audio><a id="dl" download="轉換後.wav">下載轉換後的聲音</a></div>
+      <h2>模型與裝置</h2>
+      <label for="enc">編碼器</label><select id="enc"><option value="0">較準：20 層（第一次下載約 176 MB）</option><option value="1">較快：ctx1（第一次下載約 131 MB）</option></select>
+      <label for="mic">麥克風</label><select id="mic"><option value="">自動（手機或電腦自己的麥克風）</option></select>
+      <div id="outbox" hidden><label for="out">播放裝置</label><select id="out"><option value="">自動（目前連著的耳機）</option></select></div>
+      <button type="button" id="try" class="item"><b>測試麥克風和耳機</b><span>會播三聲，聽聽看是不是從耳機出來</span></button><p id="tstate" class="msg" role="status"></p>
+      <select id="how" hidden aria-hidden="true" tabindex="-1"><option value="0"></option><option value="1"></option><option value="2"></option></select><select id="voice" hidden aria-hidden="true" tabindex="-1"></select>
+      <h2>關於</h2>
+      <p class="soft small"><strong>只能用在你自己的聲音，或已經取得同意的聲音。</strong>不可以用來冒充別人。</p>
+      <p class="soft small">僅供非商業的研究與個人使用。模型以 <a href="https://zutm.github.io/AISHELL6-Whisper">AISHELL6-Whisper</a>（CC BY-NC-SA 4.0）訓練，並以 <a href="https://github.com/ASLP-lab/MeanVC2">MeanVC2</a>（Apache 2.0）為基礎。<a href="https://github.com/sdgodee86/whisper-to-voice-web">使用說明與原始碼</a></p></div>
+  </section>
+
+  <div id="sheet" hidden><button type="button" id="shade" aria-label="關閉選單"></button><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><h2 id="sheettitle"></h2><div id="choices"></div></div></div>
 </main>
-<dialog id="dlg"><form method="dialog"><h2>錄我的聲音</h2><p>請在安靜的地方，用平常說話的聲音（不要用耳語）連續說 12 秒，內容不限。</p><p>第一次會下載約 99 MB 的聲紋模型。錄音算完就丟掉，聲紋只存在這個瀏覽器裡。</p><label class="check"><input type="checkbox" id="agree"><span>這是我自己的聲音</span></label><div class="row"><button value="ok" id="rec" class="main" disabled>開始錄</button><button value="no">取消</button></div></form></dialog>
-<script src="aec.js"></script>
-<script src="app.js"></script>
+<p id="warn" hidden></p>
+<dialog id="dlg"><form method="dialog"><h2>錄我的聲音</h2><p>請在安靜的地方，用平常說話的聲音（不要用耳語）連續說 12 秒，內容不限。</p><p>第一次會下載約 99 MB 的聲紋模型。錄音算完就丟掉，聲紋只存在這個瀏覽器裡。</p><label class="check"><input type="checkbox" id="agree"><span>這是我自己的聲音</span></label><div class="two"><button value="no" class="pill">取消</button><button value="ok" id="rec" class="pill green" disabled>開始錄</button></div></form></dialog>
+<script src="aec.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="ui.js?v=5"></script>
 </body>
 </html>

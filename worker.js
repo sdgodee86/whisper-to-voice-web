@@ -1,6 +1,6 @@
 /* 背景執行緒：載入模型、轉換聲音。訊息依序處理 */
 'use strict';
-importScripts('lib/ort.wasm.min.js', 'engine.js');
+importScripts('lib/ort.wasm.min.js', 'engine.js?v=5');
 ort.env.wasm.wasmPaths = new URL('lib/', self.location.href).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
 const VER = 'v4', S = {}; let eng = null, talk = null, buf = {};
 /* 換版本後，刪掉瀏覽器裡的舊模型 */
@@ -18,6 +18,8 @@ const H = {
     eng.reset(null); const x = new Float32Array(32000); for (let i = 0; i < x.length; i++) x[i] = gauss() * 1e-3; await eng.push(x); return { threads: ort.env.wasm.numThreads }; },
   async voice({ file }) { return { spk: (await f32(file)).slice() }; },
   async start({ prior, seed, still, dn }) { eng.dn = dn ? new Denoise(.5) : null; if (still) eng.noise(still); talk = new Talk(eng, prior, seed); return {}; },
+  /** 轉換中換聲音、開關降噪 */
+  async set({ spk, dn, still }) { if (spk) eng.spk = spk; if (dn !== undefined) { eng.dn = dn ? new Denoise(.5) : null; if (dn && still) eng.noise(still); } return {}; },
   async push({ x }) { const t = performance.now(), y = await talk.push(x); return { y, nIn: talk.nIn, on: talk.on || talk.loud > 0, ms: performance.now() - t }; },
   /** 整段檔案；固定亂數時（seed）結果可重現 */
   async file({ x, dn }) { eng.dn = dn ? new Denoise(.5) : null; talk = new Talk(eng, null, null); const o = [], q = cat(x, room(x, 24000)), t = performance.now(); let mx = 0; for (let i = 0; i + 1600 <= q.length; i += 1600) { const s = performance.now(), y = await talk.push(q.slice(i, i + 1600)); if (y.length) mx = Math.max(mx, performance.now() - s); o.push(y); if (i % 16000 === 0) postMessage({ t: 'file', p: i / q.length }); }
