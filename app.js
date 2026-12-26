@@ -1,5 +1,5 @@
 'use strict';
-const $ = i => document.getElementById(i), SR = 16000, NAMES = { 'enc_int8.onnx': '編碼器', 'ctx_int8.onnx': '編碼器', 'dit_f32.onnx': '聲音模型', 'voc_f32.onnx': '波形模型', 'spk_int8.onnx': '聲紋模型' };
+const $ = i => document.getElementById(i), SR = 16000, NAMES = { 'enc_int8.onnx': '編碼器', 'ctx_int8.onnx': '編碼器', 'dit_f32.onnx': '聲音模型', 'dit_ctx_f32.onnx': '聲音模型', 'voc_f32.onnx': '波形模型', 'spk_int8.onnx': '聲紋模型' };
 let W = null, wid = 0, wait = new Map(), busy = false, live = null, say = $('state');
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
 
