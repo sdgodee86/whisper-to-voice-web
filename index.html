@@ -8,16 +8,17 @@
 </head>
 <body>
 <main>
-  <header><h1>耳語轉聲音</h1><p>用中文耳語說話，耳機會播出轉換後的聲音，邊說邊轉。全部在你的裝置上計算，聲音不會上傳。</p></header>
+  <header><h1>耳語轉聲音</h1><p>用中文耳語說話，就會從耳機或手機喇叭播出轉換後的聲音。全部在你的裝置上計算，聲音不會上傳。</p></header>
 
   <section aria-labelledby="h-set"><h2 id="h-set">設定</h2>
     <label for="enc">編碼器</label><select id="enc"><option value="0">較準：20 層（第一次下載約 176 MB）</option><option value="1">較快：ctx1（第一次下載約 131 MB）</option></select>
     <label for="voice">轉成誰的聲音</label><select id="voice"></select>
     <div class="row"><button type="button" id="mine">錄我的聲音</button><button type="button" id="npy">加入音色檔</button><button type="button" id="forget" hidden>刪除我的聲音</button><input type="file" id="npyf" accept=".npy" hidden></div>
+    <label for="how">播放方式</label><select id="how"><option value="0">耳機：邊說邊播</option><option value="2">手機喇叭：說完再播（較準）</option><option value="1">手機喇叭：邊說邊播（試驗中，錯字較多）</option></select>
     <label for="mic">麥克風</label><select id="mic"><option value="">自動（手機或電腦自己的麥克風）</option></select>
     <div id="outbox" hidden><label for="out">播放裝置</label><select id="out"><option value="">自動（目前連著的耳機）</option></select></div>
     <div class="row"><button type="button" id="try">測試麥克風和耳機</button></div>
-    <p class="info">用手機時，先在系統設定連上藍牙耳機。會用手機的麥克風收音，從耳機播放。</p>
+    <p class="info">用耳機時，先在系統設定連上藍牙耳機。用手機喇叭時，請先關掉藍牙耳機。都是用手機的麥克風收音。</p>
     <label class="check"><input type="checkbox" id="dn"><span>降噪（只有風扇聲很大時才開，安靜時開反而會多錯字）</span></label>
   </section>
 
@@ -40,6 +41,7 @@
   </footer>
 </main>
 <dialog id="dlg"><form method="dialog"><h2>錄我的聲音</h2><p>請在安靜的地方，用平常說話的聲音（不要用耳語）連續說 12 秒，內容不限。</p><p>第一次會下載約 99 MB 的聲紋模型。錄音算完就丟掉，聲紋只存在這個瀏覽器裡。</p><label class="check"><input type="checkbox" id="agree"><span>這是我自己的聲音</span></label><div class="row"><button value="ok" id="rec" class="main" disabled>開始錄</button><button value="no">取消</button></div></form></dialog>
+<script src="aec.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

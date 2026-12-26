@@ -18,7 +18,7 @@ const H = {
     eng.reset(null); const x = new Float32Array(32000); for (let i = 0; i < x.length; i++) x[i] = gauss() * 1e-3; await eng.push(x); return { threads: ort.env.wasm.numThreads }; },
   async voice({ file }) { return { spk: (await f32(file)).slice() }; },
   async start({ prior, seed, still, dn }) { eng.dn = dn ? new Denoise(.5) : null; if (still) eng.noise(still); talk = new Talk(eng, prior, seed); return {}; },
-  async push({ x }) { const t = performance.now(), y = await talk.push(x); return { y, nIn: talk.nIn, ms: performance.now() - t }; },
+  async push({ x }) { const t = performance.now(), y = await talk.push(x); return { y, nIn: talk.nIn, on: talk.on || talk.loud > 0, ms: performance.now() - t }; },
   /** 整段檔案；固定亂數時（seed）結果可重現 */
   async file({ x, dn }) { eng.dn = dn ? new Denoise(.5) : null; talk = new Talk(eng, null, null); const o = [], q = cat(x, room(x, 24000)), t = performance.now(); let mx = 0; for (let i = 0; i + 1600 <= q.length; i += 1600) { const s = performance.now(), y = await talk.push(q.slice(i, i + 1600)); if (y.length) mx = Math.max(mx, performance.now() - s); o.push(y); if (i % 16000 === 0) postMessage({ t: 'file', p: i / q.length }); }
     return { y: joinAll(o).slice(0, x.length), ms: performance.now() - t, max: mx }; },
