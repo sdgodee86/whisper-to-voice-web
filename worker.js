@@ -2,19 +2,19 @@
 'use strict';
 importScripts('lib/ort.wasm.min.js', 'engine.js');
 ort.env.wasm.wasmPaths = new URL('lib/', self.location.href).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
-const VER = 'v2', S = {}; let eng = null, talk = null, buf = {};
+const VER = 'v3', S = {}; let eng = null, talk = null, buf = {};
 /* 換版本後，刪掉瀏覽器裡的舊模型 */
 if (self.caches) caches.keys().then(l => l.forEach(k => { if (k.startsWith('whisper-models-') && k !== 'whisper-models-' + VER) caches.delete(k); })).catch(() => {});
 /** 下載一次後存在瀏覽器裡 */
 async function get(name, size) { const url = new URL('models/' + name + '?v=' + VER, self.location.href).href; let c = null; try { c = await caches.open('whisper-models-' + VER); const h = await c.match(url); if (h) return new Uint8Array(await h.arrayBuffer()); } catch (e) { c = null; }
   const r = await fetch(url); if (!r.ok) throw new Error('下載失敗：' + name + '（' + r.status + '）'); const rd = r.body.getReader(), l = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; l.push(value); n += value.length; if (size) postMessage({ t: 'load', name, n, size }); }
   const o = new Uint8Array(n); n = 0; for (const x of l) { o.set(x, n); n += x.length; } if (size && o.length !== size) throw new Error('下載不完整：' + name); if (c) try { await c.put(url, new Response(o)); } catch (e) { } return o; }
-const SIZE = { 'enc_int8.onnx': 69730046, 'ctx_int8.onnx': 24655617, 'dit_f32.onnx': 71244322, 'dit_ctx_f32.onnx': 71244322, 'voc_f32.onnx': 34844199, 'spk_int8.onnx': 98999130 };
+const SIZE = { 'enc_int8.onnx': 69730046, 'ctx_int8.onnx': 24655617, 'dit_f32.onnx': 71244322, 'voc_f32.onnx': 34844199, 'spk_int8.onnx': 98999130 };
 const sess = async n => S[n] || (S[n] = await ort.InferenceSession.create(await get(n, SIZE[n]), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }));
 const f32 = async n => { if (!buf[n]) { const b = await get(n); buf[n] = new Float32Array(b.slice().buffer); } return buf[n]; };
 const H = {
-  async init({ ctx, spk }) { if (ctx !== undefined && eng && eng.ctx !== ctx) { for (const o of ctx ? ['enc_int8.onnx', 'dit_f32.onnx'] : ['ctx_int8.onnx', 'dit_ctx_f32.onnx']) if (S[o]) { await S[o].release(); delete S[o]; } eng = null; }
-    if (!eng) eng = new Engine({ enc: await sess(ctx ? 'ctx_int8.onnx' : 'enc_int8.onnx'), dit: await sess(ctx ? 'dit_ctx_f32.onnx' : 'dit_f32.onnx'), voc: await sess('voc_f32.onnx') }, await f32('mel.bin'), await f32('cmvn.bin'), spk, ctx); eng.spk = spk; eng.dn = null; talk = null;
+  async init({ ctx, spk }) { if (ctx !== undefined && eng && eng.ctx !== ctx) { for (const o of [ctx ? 'enc_int8.onnx' : 'ctx_int8.onnx']) if (S[o]) { await S[o].release(); delete S[o]; } eng = null; }
+    if (!eng) eng = new Engine({ enc: await sess(ctx ? 'ctx_int8.onnx' : 'enc_int8.onnx'), dit: await sess('dit_f32.onnx'), voc: await sess('voc_f32.onnx') }, await f32('mel.bin'), await f32('cmvn.bin'), spk, ctx); eng.spk = spk; eng.dn = null; talk = null;
     eng.reset(null); const x = new Float32Array(32000); for (let i = 0; i < x.length; i++) x[i] = gauss() * 1e-3; await eng.push(x); return { threads: ort.env.wasm.numThreads }; },
   async voice({ file }) { return { spk: (await f32(file)).slice() }; },
   async start({ prior, seed, still, dn }) { eng.dn = dn ? new Denoise(.5) : null; if (still) eng.noise(still); talk = new Talk(eng, prior, seed); return {}; },
