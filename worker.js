@@ -2,7 +2,7 @@
 'use strict';
 importScripts('lib/ort.wasm.min.js', 'engine.js');
 ort.env.wasm.wasmPaths = new URL('lib/', self.location.href).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
-const VER = 'v3', S = {}; let eng = null, talk = null, buf = {};
+const VER = 'v4', S = {}; let eng = null, talk = null, buf = {};
 /* 換版本後，刪掉瀏覽器裡的舊模型 */
 if (self.caches) caches.keys().then(l => l.forEach(k => { if (k.startsWith('whisper-models-') && k !== 'whisper-models-' + VER) caches.delete(k); })).catch(() => {});
 /** 下載一次後存在瀏覽器裡 */

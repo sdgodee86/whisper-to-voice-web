@@ -8,7 +8,7 @@
 |---|---|---|
 | `enc_int8.onnx` | 20 層編碼器 | 取自 [Paraformer-streaming](https://huggingface.co/funasr/paraformer-zh-streaming)（FunASR）前 20 層，用耳語資料微調並壓成 int8 |
 | `ctx_int8.onnx` | ctx1 編碼器 | 取自 [MeanVC2](https://github.com/ASLP-lab/MeanVC2) 的 Fast-U2++ 編碼器，用耳語資料微調並壓成 int8 |
-| `dit_f32.onnx` | 聲音轉換模型 | MeanVC2 原模型，只轉換格式 |
+| `dit_f32.onnx` | 聲音轉換模型 | MeanVC2 原模型，用耳語資料集微調聲調後轉換格式 |
 | `voc_f32.onnx` | 波形模型 | MeanVC2 使用的 Vocos，只轉換格式 |
 | `spk_int8.onnx` | 聲紋模型 | 取自 MeanVC2 使用的 WavLM-large 聲紋模型前 6 層，重新訓練並壓成 int8 |
 | `voice_a.bin`、`voice_b.bin` | 預設聲音 | 多位語者聲紋的平均 |
